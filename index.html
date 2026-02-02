@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuiz AI KBAT | Sora Malaya Skor A+</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Segoe UI,system-ui,sans-serif;
+  background:radial-gradient(circle at top,#0b1220,#02040f);
+  color:#fff;
+}
+.container{max-width:1000px;margin:auto;padding:40px 20px}
+.header{text-align:center;margin-bottom:35px}
+.header h1{letter-spacing:2px;margin:0 0 10px}
+.header p{opacity:.8}
+.card{
+  background:rgba(255,255,255,.08);
+  backdrop-filter:blur(12px);
+  border-radius:18px;
+  padding:25px;
+  margin-bottom:20px;
+  box-shadow:0 20px 40px rgba(0,0,0,.45);
+}
+.question{font-weight:700;margin-bottom:15px}
+.option{
+  display:block;
+  padding:12px 15px;
+  border-radius:10px;
+  margin-bottom:10px;
+  background:rgba(255,255,255,.06);
+  cursor:pointer;
+}
+.option:hover{background:rgba(0,198,255,.25)}
+button{
+  width:100%;
+  padding:16px;
+  border:none;
+  border-radius:16px;
+  font-size:16px;
+  font-weight:800;
+  background:linear-gradient(135deg,#00c6ff,#0072ff);
+  color:#fff;
+  cursor:pointer;
+}
+.result{
+  text-align:center;
+  font-size:24px;
+  font-weight:900;
+  margin-top:30px;
+}
+.badge{
+  display:inline-block;
+  margin-top:15px;
+  padding:14px 30px;
+  border-radius:40px;
+}
+.pass{background:linear-gradient(135deg,#00ff99,#00cc66);color:#002b1a}
+.fail{background:linear-gradient(135deg,#ff416c,#ff4b2b)}
+.note{margin-top:10px;font-size:14px;opacity:.85}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>SORA MALAYA · SKOR A+</h1>
+  <p>Kuiz AI KBAT — Kawalan, Risiko Senyap & Ilusi Kefahaman</p>
+</div>
+
+<form id="quiz"></form>
+
+<button onclick="submitQuiz()">Hantar Jawapan</button>
+
+<div id="result" class="result"></div>
+<div id="note" class="note"></div>
+
+</div>
+
+<script>
+const questions = [
+{
+ q:"1) Risiko paling senyap bila guna AI untuk ringkasan dokumen penting?",
+ options:[
+  "Makna asal berubah tanpa disedari",
+  "Ayat terlalu panjang",
+  "AI lambat respon",
+  "Rekaan dokumen tidak menarik"
+ ],
+ answer:0
+},
+{
+ q:"2) Situasi nampak selamat tetapi berisiko tinggi?",
+ options:[
+  "Masukkan data klien sebenar ke AI awam",
+  "Minta idea poster",
+  "Tanya maksud istilah umum",
+  "Ringkasan artikel awam"
+ ],
+ answer:0
+},
+{
+ q:"3) Kenapa jawapan AI yang yakin tidak bermaksud betul?",
+ options:[
+  "AI hanya ramal berdasarkan kebarangkalian",
+  "AI cuba menipu",
+  "AI tiada perasaan",
+  "AI terlalu pantas"
+ ],
+ answer:0
+},
+{
+ q:"4) Tanda kebergantungan tidak sihat kepada AI?",
+ options:[
+  "Terima jawapan AI tanpa fikir sendiri",
+  "Guna AI setiap hari",
+  "Simpan jawapan AI",
+  "Tanya soalan panjang"
+ ],
+ answer:0
+},
+{
+ q:"5) Pendekatan paling matang guna AI di tempat kerja?",
+ options:[
+  "AI bantu, manusia buat keputusan akhir",
+  "Automasi semua keputusan",
+  "Ikut arahan sistem",
+  "Elak AI sepenuhnya"
+ ],
+ answer:0
+},
+{
+ q:"6) Kesan jangka panjang guna AI tanpa literasi?",
+ options:[
+  "Manipulasi maklumat jadi normal",
+  "Produktiviti meningkat",
+  "Kerja lebih senang",
+  "Teknologi stabil"
+ ],
+ answer:0
+},
+{
+ q:"7) Yang BUKAN penggunaan AI bertanggungjawab?",
+ options:[
+  "Salin output AI sebagai keputusan rasmi",
+  "Gabung AI + pengalaman sendiri",
+  "Semak semula hasil AI",
+  "Tetapkan had penggunaan"
+ ],
+ answer:0
+},
+{
+ q:"8) Kenapa AI bukan pengganti manusia?",
+ options:[
+  "AI tiada nilai moral & tanggungjawab",
+  "AI perlukan internet",
+  "AI mahal",
+  "AI kompleks"
+ ],
+ answer:0
+},
+{
+ q:"9) Kesilapan pemikiran paling biasa pengguna baru AI?",
+ options:[
+  "Anggap AI sentiasa betul jika jawapan kemas",
+  "Tak tahu guna AI",
+  "Tak minat teknologi",
+  "Tak ada akaun premium"
+ ],
+ answer:0
+},
+{
+ q:"10) Siapa bertanggungjawab atas keputusan dibantu AI?",
+ options:[
+  "Manusia yang buat keputusan akhir",
+  "AI",
+  "Syarikat AI",
+  "Sistem automasi"
+ ],
+ answer:0
+}
+];
+
+// shuffle helper
+function shuffle(array){
+  for(let i=array.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [array[i],array[j]]=[array[j],array[i]];
+  }
+}
+
+const quiz=document.getElementById("quiz");
+
+questions.forEach((q,i)=>{
+  const options=q.options.map((text,idx)=>({text,idx}));
+  shuffle(options);
+
+  const card=document.createElement("div");
+  card.className="card";
+
+  card.innerHTML=`<div class="question">${q.q}</div>`+
+    options.map(o=>`
+      <label class="option">
+        <input type="radio" name="q${i}" value="${o.idx}"> ${o.text}
+      </label>
+    `).join("");
+
+  quiz.appendChild(card);
+});
+
+function submitQuiz(){
+  let score=0;
+  questions.forEach((q,i)=>{
+    const selected=document.querySelector(`input[name="q${i}"]:checked`);
+    if(selected && parseInt(selected.value)===q.answer) score++;
+  });
+
+  const percent=score*10;
+  const result=document.getElementById("result");
+  const note=document.getElementById("note");
+
+  if(percent>=80){
+    result.innerHTML=`Skor Anda: ${percent}%<br><span class="badge pass">✅ LULUS — SKOR A+</span>`;
+    note.innerText="Anda mempunyai kawalan & pertimbangan AI yang matang.";
+  }else{
+    result.innerHTML=`Skor Anda: ${percent}%<br><span class="badge fail">❌ GAGAL — Ilusi Kefahaman Dikesan</span>`;
+    note.innerText="Ini normal. Fokus pada semakan, kawalan dan peranan manusia.";
+  }
+}
+</script>
+
+</body>
+</html>
